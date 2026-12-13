@@ -37,6 +37,8 @@ const opmlXmlContentOp =
   opmlXmlContentTitle +
   "</title>\n  </head>\n  <body>\n\n";
 const opmlXmlContentEd = "\n  </body>\n</opml>";
+const xmlAttribute = (value) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // 解析 README 中的表格，转为 JSON
 const pattern =
@@ -74,6 +76,7 @@ async function fetchWithTimeout(resource, options = {}) {
 
 (async () => {
   const linkListJson = {};
+  const parsedFeeds = new Map();
   for (const meta of metaJson) {
     try {
       if(meta.category.includes("lost")){
@@ -94,30 +97,35 @@ async function fetchWithTimeout(resource, options = {}) {
         throw "404";
       }
 
-      try {
-        // 获取网站默认URL
-        if (meta.avatarUrl == "") {
-          const favicon = meta.htmlUrl + "/favicon.ico";
+      // 获取默认图标和 RSS，单个地址失败不影响另一个。
+      const site = meta.htmlUrl.replace(/\/+$/, "");
+      if (meta.avatarUrl == "") {
+        try {
+          const favicon = site + "/favicon.ico";
           const response = await fetchWithTimeout(favicon);
-          if (response.ok) {
+          if (
+            response.ok &&
+            response.headers.get("content-type")?.startsWith("image/")
+          ) {
             meta.avatarUrl = favicon;
           } else {
             console.log("未成功获取图标: " + meta.title);
           }
+        } catch (err) {
+          console.log("未成功获取图标: " + meta.title);
         }
-        // 获取网站默认RSS
-        if (meta.xmlUrl == "") {
-          const feed = meta.htmlUrl + "/feed";
-          const response = await fetchWithTimeout(feed);
-          if (response.ok) {
-            meta.xmlUrl = feed;
-          } else {
-            console.log("未成功获取RSS: " + meta.title);
-          }
+      }
+      if (meta.xmlUrl == "") {
+        try {
+          const feedUrl = site + "/feed";
+          const response = await fetchWithTimeout(feedUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const parsedFeed = await parser.parseString(await response.text());
+          parsedFeeds.set(feedUrl, parsedFeed);
+          meta.xmlUrl = feedUrl;
+        } catch (err) {
+          console.log("未成功获取RSS: " + meta.title);
         }
-      } catch (err) {
-        // console.log(err);
-        console.log("网络异常-未成功获取信息: " + meta.title);
       }
     } catch (err) {
       meta.status = "lost";
@@ -156,7 +164,7 @@ async function fetchWithTimeout(resource, options = {}) {
     opmlJson
       .map(
         (lineJson) =>
-          `  <outline title="${lineJson.title}" xmlUrl="${lineJson.xmlUrl}" htmlUrl="${lineJson.htmlUrl}" />\n`
+          `  <outline title="${xmlAttribute(lineJson.title)}" xmlUrl="${xmlAttribute(lineJson.xmlUrl)}" htmlUrl="${xmlAttribute(lineJson.htmlUrl)}" />\n`
       )
       .join("") +
     opmlXmlContentEd;
@@ -172,7 +180,8 @@ async function fetchWithTimeout(resource, options = {}) {
 
     try {
       // 读取 RSS 的具体内容
-      const feed = await parser.parseURL(lineJson.xmlUrl);
+      const feed =
+        parsedFeeds.get(lineJson.xmlUrl) ?? (await parser.parseURL(lineJson.xmlUrl));
       console.log("xmlUrl: " + lineJson.xmlUrl);
 
       // 数组合并
