@@ -79,7 +79,7 @@ async function fetchWithTimeout(resource, options = {}) {
   const parsedFeeds = new Map();
   for (const meta of metaJson) {
     try {
-      if(meta.category.includes("lost")){
+      if (meta.category.startsWith("lost-")) {
         meta.category = meta.category.substring(5);
         meta.avatarUrl = "";
         meta.status = "lost";
@@ -132,6 +132,9 @@ async function fetchWithTimeout(resource, options = {}) {
       meta.avatarUrl = "";
       console.log("网络异常-未成功访问网站-500: " + meta.title);
     }
+  }
+
+  for (const meta of metaJson) {
     if (linkListJson[meta.category] == null) {
       linkListJson[meta.category] = { active: [], lost: [] };
     }
