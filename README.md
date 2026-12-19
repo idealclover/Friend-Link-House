@@ -173,6 +173,7 @@ npm run build
 | LoveApple14434的主页 | https://loveapple.space/blog/  | 一条喜欢苹果的水煮鱼                                             | https://loveapple.space/blog/img/machinist.jpg                                                         | https://loveapple.space/blog/rss.xml     | friend      |
 | 龙场茶室           | https://blog.peterchen97.cn    | 一只练习时长六年半的 Web 开发练习生，这是他的一些杂文，欢迎交流~ | https://blog.peterchen97.cn/favicon.svg                                                                | https://blog.peterchen97.cn/rss.xml      | net         |
 | 土豆的记事簿 | https://20080618.xyz | 一颗与世无争的小土豆 | https://20080618.xyz/assets/uploads/a0fe7f5d-a4e6-4176-8cd3-97a2a808899c.webp | https://20080618.xyz/rss.xml | friend |
+| MellowBlog | https://blog.mellowwinds.com | 你好，这里是 MellowBlog | https://blog.mellowwinds.com/icon/icon128.png | | friend |
 
 ### 暂无可用地址的历史友链
 
